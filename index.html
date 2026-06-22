@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dancing Flowers — Micha</title>
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0d001a; }
+
+  #scene {
+    width: 100vw;
+    height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+
+  canvas#bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  canvas#main { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+
+  #micha {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    animation: fadeInName 2s ease-out 1.5s forwards;
+  }
+  #micha span {
+    display: inline-block;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-size: clamp(60px, 12vw, 110px);
+    font-weight: 700;
+    letter-spacing: 14px;
+    color: transparent;
+    -webkit-text-stroke: 2.5px rgba(255, 210, 255, 0.95);
+    filter: drop-shadow(0 0 18px rgba(255,130,255,0.9)) drop-shadow(0 0 50px rgba(180,60,255,0.6));
+    animation: letterDance 4s ease-in-out infinite;
+  }
+  #micha span:nth-child(1) { animation-delay: 0s; }
+  #micha span:nth-child(2) { animation-delay: 0.15s; }
+  #micha span:nth-child(3) { animation-delay: 0.3s; }
+  #micha span:nth-child(4) { animation-delay: 0.45s; }
+  #micha span:nth-child(5) { animation-delay: 0.6s; }
+
+  @keyframes letterDance {
+    0%,100% { transform: translateY(0) rotate(0deg); filter: drop-shadow(0 0 18px rgba(255,130,255,0.9)) drop-shadow(0 0 50px rgba(180,60,255,0.6)); }
+    20% { transform: translateY(-14px) rotate(-4deg); filter: drop-shadow(0 0 28px rgba(255,180,255,1)) drop-shadow(0 0 70px rgba(220,100,255,0.9)); }
+    40% { transform: translateY(-6px) rotate(3deg); }
+    60% { transform: translateY(-18px) rotate(-2deg); filter: drop-shadow(0 0 35px rgba(255,220,255,1)) drop-shadow(0 0 90px rgba(255,150,255,0.8)); }
+    80% { transform: translateY(-4px) rotate(2deg); }
+  }
+
+  @keyframes fadeInName {
+    from { opacity: 0; transform: translate(-50%, -40%); }
+    to   { opacity: 1; transform: translate(-50%, -50%); }
+  }
+
+  #subtitle {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Georgia, serif;
+    font-size: clamp(13px, 2vw, 17px);
+    color: rgba(255,200,255,0.55);
+    letter-spacing: 4px;
+    z-index: 20;
+    animation: fadeInName 2s ease-out 2.5s forwards;
+    opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="bg"></canvas>
+  <canvas id="main"></canvas>
+  <div id="micha">
+    <span>M</span><span>I</span><span>C</span><span>H</span><span>A</span>
+  </div>
+  <div id="subtitle">❀ always blooming ❀</div>
+</div>
+
+<script>
+const TAU = Math.PI * 2;
+
+/* ── canvas setup ─────────────────────────────────── */
+const bgC = document.getElementById('bg');
+const bgX = bgC.getContext('2d');
+const mc  = document.getElementById('main');
+const ctx = mc.getContext('2d');
+
+let W, H;
+function resize() {
+  W = bgC.width = mc.width = window.innerWidth;
+  H = bgC.height = mc.height = window.innerHeight;
+  drawBg();
+}
+window.addEventListener('resize', resize);
+
+/* ── background gradient (drawn once) ────────────── */
+function drawBg() {
+  const grd = bgX.createLinearGradient(0, 0, 0, H);
+  grd.addColorStop(0,   '#0a0022');
+  grd.addColorStop(0.4, '#1a0040');
+  grd.addColorStop(0.65,'#2a006a');
+  grd.addColorStop(0.68,'#0f2a10');
+  grd.addColorStop(1,   '#061a08');
+  bgX.fillStyle = grd;
+  bgX.fillRect(0, 0, W, H);
+
+  /* stars */
+  for (let i = 0; i < 200; i++) {
+    const x = Math.random() * W;
+    const y = Math.random() * H * 0.66;
+    const r = 0.4 + Math.random() * 1.4;
+    bgX.globalAlpha = 0.3 + Math.random() * 0.7;
+    bgX.fillStyle = '#ffffff';
+    bgX.beginPath();
+    bgX.arc(x, y, r, 0, TAU);
+    bgX.fill();
+  }
+  bgX.globalAlpha = 1;
+
+  /* moon */
+  const mx = W * 0.84, my = H * 0.11, mr = Math.min(W, H) * 0.055;
+  const mgrd = bgX.createRadialGradient(mx - mr*0.2, my - mr*0.3, mr*0.05, mx, my, mr);
+  mgrd.addColorStop(0, '#fffff0');
+  mgrd.addColorStop(0.5, '#ffe8b0');
+  mgrd.addColorStop(1, 'rgba(255,220,100,0)');
+  bgX.shadowBlur = 60;
+  bgX.shadowColor = 'rgba(255,240,150,0.5)';
+  bgX.fillStyle = mgrd;
+  bgX.beginPath();
+  bgX.arc(mx, my, mr, 0, TAU);
+  bgX.fill();
+  bgX.shadowBlur = 0;
+}
+
+/* ── colour palettes ───────────────────────────────── */
+const PALETTES = [
+  { petal: ['#ff6ec7','#ff9ee3'], inner: ['#ff44aa','#dd2288'], center: '#fff4b0' },
+  { petal: ['#dd55ff','#ee99ff'], inner: ['#aa22ee','#8800cc'], center: '#ffe0aa' },
+  { petal: ['#ff4466','#ff8899'], inner: ['#cc2244','#aa0033'], center: '#fffdb0' },
+  { petal: ['#44ddff','#99eeff'], inner: ['#00aadd','#0077aa'], center: '#fffaaa' },
+  { petal: ['#ffaa00','#ffcc66'], inner: ['#dd7700','#bb5500'], center: '#fff9c0' },
+  { petal: ['#33ee99','#99ffcc'], inner: ['#00bb66','#008844'], center: '#ffffb0' },
+  { petal: ['#ff7744','#ffaa88'], inner: ['#dd4422','#bb2200'], center: '#fff8b0' },
+  { petal: ['#aa88ff','#ccbbff'], inner: ['#7744dd','#5522bb'], center: '#ffe8f0' },
+];
+
+/* ── transitions ──────────────────────────────────── */
+const TRANSITIONS = ['sway','spin','bounce','wave','pulse','spiral'];
+
+/* ── Flower class ─────────────────────────────────── */
+class Flower {
+  constructor() { this.init(); }
+
+  init() {
+    this.baseX   = 0.04 * W + Math.random() * 0.92 * W;
+    this.groundY = H * 0.7 + Math.random() * H * 0.08;
+    this.size    = 8 + Math.random() * 16;
+    this.stemH   = 50 + this.size * 2.5;
+    this.pal     = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+    this.petals  = 5 + Math.floor(Math.random() * 4);
+    this.leafDir = Math.random() > 0.5 ? 1 : -1;
+    this.phase   = Math.random() * TAU;
+    this.bloom   = 0;
+    this.delay   = 0.5 + Math.random() * 2.5;
+    this.mode    = TRANSITIONS[Math.floor(Math.random() * TRANSITIONS.length)];
+    this.modePhase = Math.random() * TAU;
+    this.rotation = Math.random() * TAU;
+    this.rotSpeed  = (Math.random() - 0.5) * 0.004;
+    this.transitionT = 0;  /* 0→1 when switching transition */
+    this.nextMode = null;
+    this.switchTimer = 100 + Math.random() * 200;
+    this.petalType = Math.floor(Math.random() * 3);
+  }
+
+  /* schedule a smooth transition to a new dance move */
+  scheduleTransition(t) {
+    if (this.switchTimer-- > 0) return;
+    this.switchTimer = 120 + Math.random() * 180;
+    this.nextMode = TRANSITIONS[Math.floor(Math.random() * TRANSITIONS.length)];
+    this.transitionT = 0;
+  }
+
+  /* blended offset from current + next mode */
+  getOffset(t) {
+    const a = this.modeOffset(this.mode, t);
+    if (!this.nextMode || this.transitionT >= 1) return a;
+    const b = this.modeOffset(this.nextMode, t);
+    const ease = this.transitionT < 0.5
+      ? 4 * this.transitionT ** 3
+      : 1 - (-2 * this.transitionT + 2) ** 3 / 2;
+    return {
+      dx: a.dx * (1 - ease) + b.dx * ease,
+      dy: a.dy * (1 - ease) + b.dy * ease,
+      rot: a.rot * (1 - ease) + b.rot * ease,
+      scale: a.scale * (1 - ease) + b.scale * ease,
+    };
+  }
+
+  modeOffset(mode, t) {
+    const p = t * 0.016 + this.modePhase;
+    switch (mode) {
+      case 'sway':
+        return { dx: Math.sin(p * 1.2) * 14, dy: 0, rot: Math.sin(p) * 0.18, scale: 1 };
+      case 'spin':
+        return { dx: Math.sin(p * 2) * 8, dy: Math.cos(p * 2) * 5, rot: p * 0.08, scale: 1 };
+      case 'bounce':
+        return { dx: Math.sin(p * 1.5) * 6, dy: Math.abs(Math.sin(p * 2)) * -18, rot: Math.sin(p * 2) * 0.1, scale: 1 + 0.06 * Math.abs(Math.sin(p * 2)) };
+      case 'wave':
+        return { dx: Math.sin(p * 0.9 + this.phase) * 20, dy: Math.cos(p * 1.8) * 8, rot: Math.sin(p * 0.9) * 0.22, scale: 1 };
+      case 'pulse':
+        return { dx: 0, dy: 0, rot: 0, scale: 1 + 0.12 * Math.sin(p * 3) };
+      case 'spiral':
+        return { dx: Math.sin(p) * p % (W * 0.04), dy: Math.cos(p * 1.3) * 12, rot: p * 0.05, scale: 1 + 0.04 * Math.sin(p * 2) };
+      default:
+        return { dx: 0, dy: 0, rot: 0, scale: 1 };
+    }
+  }
+
+  update(t) {
+    if (t > this.delay) this.bloom = Math.min(1, this.bloom + 0.008);
+    this.rotation += this.rotSpeed;
+    this.scheduleTransition(t);
+    if (this.nextMode) {
+      this.transitionT = Math.min(1, this.transitionT + 0.012);
+      if (this.transitionT >= 1) {
+        this.mode = this.nextMode;
+        this.nextMode = null;
+        this.modePhase = Math.random() * TAU;
+      }
+    }
+  }
+
+  draw(t) {
+    if (this.bloom <= 0.01) return;
+    const off = this.getOffset(t);
+    const cx  = this.baseX + off.dx;
+    const topY = this.groundY - this.stemH * this.bloom + off.dy;
+
+    /* stem */
+    ctx.save();
+    ctx.strokeStyle = '#2d6a2d';
+    ctx.lineWidth   = 1.5 + this.size * 0.07;
+    ctx.lineCap     = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, this.groundY);
+    ctx.quadraticCurveTo(cx + off.dx * 0.5, this.groundY - this.stemH * 0.5, cx, topY);
+    ctx.stroke();
+
+    /* leaf */
+    if (this.bloom > 0.45) {
+      const lp = Math.min(1, (this.bloom - 0.45) / 0.35);
+      const ly = this.groundY - this.stemH * 0.45 * this.bloom;
+      const ls = (7 + this.size * 0.38) * lp;
+      ctx.fillStyle = '#2e8b3a';
+      ctx.beginPath();
+      ctx.ellipse(cx + ls * this.leafDir, ly, ls, ls * 0.44, this.leafDir * 0.7, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    /* flower head */
+    if (this.bloom < 0.1) return;
+    const s   = this.bloom * off.scale;
+    const pLen = this.size * 2.6 * s;
+    const pW   = pLen * 0.4;
+    const rot  = this.rotation + off.rot;
+
+    ctx.save();
+    ctx.translate(cx, topY);
+    ctx.rotate(rot);
+
+    /* outer petals */
+    for (let i = 0; i < this.petals; i++) {
+      const a = (TAU / this.petals) * i;
+      const shimmer = 0.8 + 0.2 * Math.sin(t * 0.05 + i + this.phase);
+      ctx.globalAlpha = shimmer * s;
+      ctx.fillStyle = this.pal.petal[i % 2];
+      ctx.shadowColor = this.pal.petal[0];
+      ctx.shadowBlur  = 12;
+      this.drawPetal(0, 0, a, pLen, pW);
+    }
+
+    /* inner petals */
+    for (let i = 0; i < this.petals; i++) {
+      const a = (TAU / this.petals) * i + TAU / (this.petals * 2);
+      ctx.globalAlpha = 0.75 * s;
+      ctx.fillStyle = this.pal.inner[i % 2];
+      ctx.shadowBlur = 6;
+      this.drawPetal(0, 0, a, pLen * 0.65, pW * 0.65);
+    }
+
+    /* center */
+    ctx.globalAlpha = s;
+    const cr   = this.size * 0.5 * s;
+    const cgrd = ctx.createRadialGradient(0, 0, 0, 0, 0, cr);
+    cgrd.addColorStop(0, '#ffffff');
+    cgrd.addColorStop(0.4, this.pal.center);
+    cgrd.addColorStop(1, '#ffcc00');
+    ctx.fillStyle = cgrd;
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = '#ffe84a';
+    ctx.beginPath();
+    ctx.arc(0, 0, cr, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur  = 0;
+  }
+
+  drawPetal(cx, cy, angle, len, w) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    switch (this.petalType) {
+      case 0: /* ellipse */
+        ctx.ellipse(0, -len * 0.5, w, len * 0.52, 0, 0, TAU);
+        break;
+      case 1: /* heart-ish bezier */
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo( w, -len*0.3,  w, -len*0.75, 0, -len);
+        ctx.bezierCurveTo(-w, -len*0.75, -w, -len*0.3, 0, 0);
+        break;
+      case 2: /* circle petal */
+        ctx.arc(0, -len * 0.44, w * 0.9, 0, TAU);
+        break;
+    }
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ── Falling petal ─────────────────────────────────── */
+class FallingPetal {
+  constructor(delayed) {
+    this.pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+    this.respawn(delayed);
+  }
+  respawn(fromTop) {
+    this.x   = Math.random() * W;
+    this.y   = fromTop ? -20 : Math.random() * H;
+    this.vy  = 0.6 + Math.random() * 1.4;
+    this.vx  = (Math.random() - 0.5) * 1.2;
+    this.rot = Math.random() * TAU;
+    this.rv  = (Math.random() - 0.5) * 0.07;
+    this.sw  = Math.random() * TAU;
+    this.sws = 0.018 + Math.random() * 0.025;
+    this.size = 3 + Math.random() * 9;
+    this.alpha = 0.55 + Math.random() * 0.4;
+  }
+  update() {
+    this.sw += this.sws;
+    this.x  += this.vx + Math.sin(this.sw) * 0.7;
+    this.y  += this.vy;
+    this.rot += this.rv;
+    if (this.y > H + 20) { this.pal = PALETTES[Math.floor(Math.random() * PALETTES.length)]; this.respawn(true); }
+  }
+  draw() {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.rot);
+    ctx.globalAlpha = this.alpha;
+    ctx.fillStyle   = this.pal.petal[0];
+    ctx.shadowColor = this.pal.petal[0];
+    ctx.shadowBlur  = 8;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, this.size, this.size * 0.46, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur  = 0;
+  }
+}
+
+/* ── Sparkle ───────────────────────────────────────── */
+class Sparkle {
+  constructor() { this.respawn(); }
+  respawn() {
+    this.x    = Math.random() * W;
+    this.y    = Math.random() * H * 0.72;
+    this.r    = 0.8 + Math.random() * 2;
+    this.vx   = (Math.random() - 0.5) * 0.5;
+    this.vy   = -0.4 - Math.random() * 0.9;
+    this.life = 0;
+    this.max  = 70 + Math.random() * 100;
+    this.hue  = Math.random() * 360;
+  }
+  update() {
+    this.life++;
+    this.x += this.vx;
+    this.y += this.vy;
+    this.vy -= 0.003;
+    if (this.life > this.max) this.respawn();
+  }
+  draw() {
+    const p = this.life / this.max;
+    const a = p < 0.2 ? p/0.2 : p > 0.7 ? (1-p)/0.3 : 1;
+    ctx.save();
+    ctx.globalAlpha = a * 0.9;
+    ctx.fillStyle   = `hsl(${this.hue}, 100%, 75%)`;
+    ctx.shadowColor = `hsl(${this.hue}, 100%, 80%)`;
+    ctx.shadowBlur  = 6;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ── init objects ──────────────────────────────────── */
+let flowers = [], petals = [], sparkles = [];
+
+function buildScene() {
+  const count = Math.max(10, Math.floor(W / 36));
+  flowers  = Array.from({ length: count }, () => new Flower());
+  petals   = Array.from({ length: 50 }, (_, i) => new FallingPetal(i < 25));
+  sparkles = Array.from({ length: 80 }, () => new Sparkle());
+}
+
+/* ── main loop ─────────────────────────────────────── */
+let t = 0;
+function loop() {
+  t++;
+  ctx.clearRect(0, 0, W, H);
+
+  sparkles.forEach(s => { s.update(); s.draw(); });
+  petals.forEach(p  => { p.update(); p.draw(); });
+  flowers.forEach(f => { f.update(t); f.draw(t); });
+
+  requestAnimationFrame(loop);
+}
+
+resize();
+buildScene();
+loop();
+
+window.addEventListener('resize', () => { resize(); buildScene(); });
+</script>
+</body>
+</html>
